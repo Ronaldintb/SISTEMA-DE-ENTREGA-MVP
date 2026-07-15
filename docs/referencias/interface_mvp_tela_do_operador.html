@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hermes MVP - Tela do Operador</title>
+    
+    <!-- Tailwind CSS for layout and utilities -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter (similar to Apple's San Francisco) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for standard icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        /* Base typography and smooth scrolling */
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #F5F5F7; /* Apple light gray background */
+            color: #1D1D1F;
+            -webkit-font-smoothing: antialiased;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* The Neumorphic / Apple-style elevated card */
+        .glass-card {
+            background: #FFFFFF;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        /* Button styling - Primary Action */
+        .btn-primary {
+            background-color: #0071E3; /* Apple Blue */
+            color: white;
+            border-radius: 9999px; /* Pill shape */
+            font-weight: 600;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 14px rgba(0, 113, 227, 0.3);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .btn-primary:hover {
+            background-color: #0077ED;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 113, 227, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary.completed {
+            background-color: #34C759; /* Apple Green for success */
+            box-shadow: 0 4px 14px rgba(52, 199, 89, 0.3);
+            pointer-events: none;
+        }
+
+        .text-secondary {
+            color: #86868B;
+        }
+
+        .hermes-gradient-text {
+            background: linear-gradient(135deg, #0071E3, #00AEEF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Animations for Task Transitions (Passagem de Bastão) */
+        @keyframes fadeUpIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-20px); }
+        }
+
+        .animate-enter {
+            animation: fadeUpIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .animate-exit {
+            animation: fadeOut 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Overlay de Vidro (Lovelace / Apple State-Switch Style) */
+        .glass-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            z-index: 50;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            padding: 40px;
+            opacity: 0;
+            pointer-events: none;
+            /* A mágica da animação Apple: Curva Cubic-Bezier super suave */
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            transform: translateY(40px) scale(0.98);
+        }
+
+        .glass-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #D1D1D6; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #86868B; }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col">
+
+    <!-- Top Navigation (Minimalist) -->
+    <header class="w-full h-20 px-8 flex justify-between items-center bg-transparent shrink-0">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-cyan-400 flex items-center justify-center text-white font-bold text-xl shadow-lg">
+                H
+            </div>
+            <span class="font-semibold text-xl tracking-tight">Hermes <span class="text-secondary font-normal text-sm ml-2">Workspace</span></span>
+        </div>
+        
+        <div class="flex items-center gap-6">
+            <span class="text-sm font-medium text-gray-500"><i class="fa-regular fa-clock mr-2"></i>Status: Focado</span>
+            <div class="h-10 w-10 rounded-full overflow-hidden border-2 border-white shadow-sm">
+                <img src="https://placehold.co/100x100/e2e8f0/475569?text=UI" alt="User Profile" class="w-full h-full object-cover">
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="flex-grow p-6 pt-0 flex gap-8 overflow-hidden max-w-7xl mx-auto w-full">
+        
+        <!-- LEFT COLUMN: The Task (A Raia do Corredor) -->
+        <section class="flex-1 flex flex-col h-full relative" id="task-container">
+            <!-- Title Area -->
+            <div class="mb-6 animate-enter" style="animation-delay: 0.1s;">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-gray-400 mb-2">Seu Próximo Movimento</h2>
+                <h1 class="text-4xl font-bold tracking-tight text-[#1D1D1F]">Foco Total</h1>
+            </div>
+
+            <!-- The Active Task Card -->
+            <div id="active-task-card" class="glass-card flex-grow flex flex-col p-10 animate-enter relative overflow-hidden" style="animation-delay: 0.2s; max-height: calc(100vh - 180px);">
+                
+                <!-- Dynamic Content Will Be Injected Here -->
+                <div id="task-content" class="flex-grow overflow-y-auto pr-4">
+                    <!-- Loaded via JS -->
+                </div>
+
+                <!-- The Deterministic Button Area -->
+                <div class="pt-8 mt-6 border-t border-gray-100 flex items-center justify-between shrink-0">
+                    <p class="text-sm text-secondary">
+                        <i class="fa-solid fa-lock text-gray-300 mr-2"></i>Apenas você pode concluir esta etapa.
+                    </p>
+                    <button id="btn-complete-task" onclick="completeCurrentTask()" class="btn-primary px-8 py-4 text-lg">
+                        <i class="fa-solid fa-check"></i> Concluir Etapa
+                    </button>
+                </div>
+
+                <!-- Overlay Panel (O Popup Suave de Vidro) -->
+                <div id="detail-overlay" class="glass-overlay shadow-2xl border border-white/50">
+                    <div class="flex justify-between items-center mb-6 border-b border-gray-200/60 pb-4">
+                        <h3 class="text-2xl font-bold text-[#1D1D1F]" id="overlay-title">Detalhes</h3>
+                        <button onclick="closeOverlay()" class="w-10 h-10 rounded-full bg-black/5 hover:bg-black/10 flex items-center justify-center text-gray-600 transition-colors">
+                            <i class="fa-solid fa-xmark text-lg"></i>
+                        </button>
+                    </div>
+                    <div id="overlay-body" class="flex-grow overflow-y-auto text-gray-600 text-lg leading-relaxed">
+                        <!-- Conteúdo será injetado pelo JavaScript -->
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN: Hermes Sidebar (A Camada Cognitiva) -->
+        <aside class="w-[420px] flex flex-col h-full relative">
+            
+            <!-- Hermes Header -->
+            <div class="mb-6 flex items-center justify-between px-2 animate-enter" style="animation-delay: 0.3s;">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-bolt text-blue-500 text-xl"></i>
+                    <h2 class="text-xl font-bold hermes-gradient-text">Contexto Hermes</h2>
+                </div>
+                <span class="text-xs font-semibold bg-blue-100 text-blue-700 px-3 py-1 rounded-full">Automático</span>
+            </div>
+
+            <!-- Hermes Content Area -->
+            <div id="hermes-content-area" class="flex-grow overflow-y-auto pb-10 pr-2 space-y-5">
+                <!-- Dynamic Content Will Be Injected Here via JS -->
+            </div>
+            
+        </aside>
+    </main>
+
+    <!-- Application Logic (JavaScript) -->
+    <script>
+        // --- DATA: Mocking the Database/Context Engine ---
+        const taskQueue = [
+            {
+                id: 1,
+                client: "NuvemTech Ltda",
+                project: "Novo App de Logística",
+                title: "Design: Tela de Rastreio de Frota",
+                deadline: "Hoje, 17:00",
+                description: `
+                    <p class="mb-4 text-lg leading-relaxed text-gray-600">
+                        Sua tarefa é criar a interface de alta fidelidade para a tela principal de rastreio. 
+                        Esta tela será usada pelos gerentes de frota para ver onde cada caminhão está em tempo real.
+                    </p>
+                    <ul class="space-y-3 mt-6">
+                        <li class="flex items-start"><i class="fa-solid fa-circle-dot text-blue-500 mt-1 mr-3"></i> <span class="text-gray-700">Usar o mapa como elemento central (full width).</span></li>
+                        <li class="flex items-start"><i class="fa-solid fa-circle-dot text-blue-500 mt-1 mr-3"></i> <span class="text-gray-700">Criar cards flutuantes para os detalhes do motorista.</span></li>
+                        <li class="flex items-start"><i class="fa-solid fa-circle-dot text-blue-500 mt-1 mr-3"></i> <span class="text-gray-700">Incluir botão de pânico/alerta em vermelho.</span></li>
+                    </ul>
+                    
+                    <!-- Botão Lovelace interativo -->
+                    <div onclick="openOverlay('arquivos')" class="mt-8 p-5 bg-white rounded-xl border border-gray-200 shadow-sm flex items-center justify-between cursor-pointer hover:shadow-md hover:border-blue-300 transition-all group">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-2xl group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white transition-all"><i class="fa-brands fa-figma"></i></div>
+                            <div>
+                                <p class="text-base font-bold text-gray-800">wireframe_rastreio_v2.fig</p>
+                                <p class="text-sm text-gray-500">Clique para inspecionar os ativos do cliente</p>
+                            </div>
+                        </div>
+                        <div class="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center group-hover:bg-blue-50 transition-colors">
+                            <i class="fa-solid fa-chevron-right text-gray-400 group-hover:text-blue-600"></i>
+                        </div>
+                    </div>
+                `,
+                hermesInsights: [
+                    {
+                        type: 'history',
+                        icon: 'fa-clock-rotate-left',
+                        title: 'Histórico do Cliente',
+                        content: 'A NuvemTech reprovou o último design por achar "muito complexo". Foque no minimalismo. Eles amam a estética de apps como o Uber Freight.'
+                    },
+                    {
+                        type: 'handoff',
+                        icon: 'fa-handshake',
+                        title: 'Nota do UX (Etapa Anterior)',
+                        content: '"Validei o wireframe com o cliente ontem. O único pedido especial foi deixar o nome do motorista em fonte bem grande (tamanho 24px+)." - Mariana (UX)'
+                    },
+                    {
+                        type: 'warning',
+                        icon: 'fa-triangle-exclamation',
+                        color: 'text-orange-500',
+                        bg: 'bg-orange-50',
+                        title: 'Ponto de Atenção',
+                        content: 'O dev front-end (Carlos) avisou que a biblioteca de mapas que usamos não suporta sombras pesadas nos marcadores. Use marcadores flat (sem sombra).'
+                    }
+                ]
+            },
+            {
+                id: 2,
+                client: "Banco Inova",
+                project: "Onboarding Digital",
+                title: "Frontend: Fluxo de Captura de Documento",
+                deadline: "Amanhã, 12:00",
+                description: `
+                    <p class="mb-4 text-lg leading-relaxed text-gray-600">
+                        Implementar em React Native a tela onde o usuário tira a foto do RG/CNH. A câmera deve abrir automaticamente.
+                    </p>
+                    <ul class="space-y-3 mt-6">
+                        <li class="flex items-start"><i class="fa-solid fa-circle-dot text-blue-500 mt-1 mr-3"></i> <span class="text-gray-700">Integrar com o SDK da câmera (já instalado).</span></li>
+                        <li class="flex items-start"><i class="fa-solid fa-circle-dot text-blue-500 mt-1 mr-3"></i> <span class="text-gray-700">Colocar overlay da máscara do documento (frente e verso).</span></li>
+                    </ul>
+                `,
+                hermesInsights: [
+                    {
+                        type: 'info',
+                        icon: 'fa-lightbulb',
+                        title: 'Resumo da Regra de Negócio',
+                        content: 'Documentos aceitos: RG (frente e verso) ou CNH (documento aberto). O tamanho máximo da imagem para a API é 5MB.'
+                    },
+                    {
+                        type: 'handoff',
+                        icon: 'fa-palette',
+                        title: 'Diretriz do Designer',
+                        content: 'Subi os assets da máscara de documento no Figma e exportei os SVGs na pasta compartilhada. A cor do botão de captura deve ser #00E5FF.'
+                    }
+                ]
+            },
+            {
+                id: 3,
+                client: "Sistema Interno",
+                project: "Manutenção",
+                title: "Você concluiu todas as tarefas!",
+                deadline: "-",
+                description: `
+                    <div class="flex flex-col items-center justify-center h-full text-center mt-10">
+                        <div class="w-24 h-24 bg-green-100 text-green-500 rounded-full flex items-center justify-center text-4xl mb-6 shadow-inner">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-2">A fila está limpa.</h3>
+                        <p class="text-gray-500 max-w-md">Você passou todos os bastões de hoje. O motor de contexto não encontrou novas tarefas atribuídas a você neste momento.</p>
+                    </div>
+                `,
+                hermesInsights: [
+                    {
+                        type: 'success',
+                        icon: 'fa-leaf',
+                        title: 'Operação Saudável',
+                        content: 'Sua eficiência ajuda a manter a fábrica rodando perfeitamente. Descanse ou peça novos projetos ao seu gerente.'
+                    }
+                ]
+            }
+        ];
+
+        // --- STATE ---
+        let currentTaskIndex = 0;
+
+        // --- DOM ELEMENTS ---
+        const taskContentEl = document.getElementById('task-content');
+        const hermesAreaEl = document.getElementById('hermes-content-area');
+        const btnComplete = document.getElementById('btn-complete-task');
+
+        // --- RENDER FUNCTIONS ---
+        function renderTask(index) {
+            const task = taskQueue[index];
+            
+            let html = `
+                <div class="flex items-center justify-between mb-8">
+                    <div>
+                        <p class="text-sm font-semibold text-blue-600 tracking-wide uppercase mb-1">${task.client} <span class="text-gray-300 mx-2">•</span> <span class="text-gray-500">${task.project}</span></p>
+                        <h2 class="text-3xl font-bold text-[#1D1D1F]">${task.title}</h2>
+                    </div>
+                    ${task.deadline !== '-' ? `
+                    <div class="bg-gray-50 border border-gray-200 rounded-lg px-4 py-2 text-right">
+                        <p class="text-xs text-gray-500 uppercase font-semibold">Prazo</p>
+                        <p class="text-sm font-bold text-gray-800">${task.deadline}</p>
+                    </div>
+                    ` : ''}
+                </div>
+                <div class="prose max-w-none">
+                    ${task.description}
+                </div>
+            `;
+            
+            taskContentEl.innerHTML = html;
+
+            if(index === taskQueue.length - 1) {
+                btnComplete.style.display = 'none';
+            } else {
+                btnComplete.style.display = 'inline-flex';
+                btnComplete.innerHTML = `<i class="fa-solid fa-check"></i> Concluir Etapa`;
+                btnComplete.className = 'btn-primary px-8 py-4 text-lg';
+            }
+        }
+
+        function renderHermesInsights(index) {
+            const insights = taskQueue[index].hermesInsights;
+            let html = '';
+
+            insights.forEach((insight, i) => {
+                const bgColor = insight.bg || 'bg-white';
+                const textColor = insight.color || 'text-[#1D1D1F]';
+                const iconColor = insight.color ? insight.color : 'text-blue-500';
+                const animationDelay = (0.4 + (i * 0.1)) + 's';
+
+                html += `
+                    <div class="glass-card p-6 animate-enter ${bgColor}" style="animation-delay: ${animationDelay};">
+                        <div class="flex items-start gap-4">
+                            <div class="mt-1 ${iconColor}">
+                                <i class="fa-solid ${insight.icon} text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-sm mb-1 ${textColor}">${insight.title}</h3>
+                                <p class="text-sm text-gray-600 leading-relaxed">${insight.content}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            if(index !== taskQueue.length - 1) {
+                html += `
+                    <div class="text-center mt-6 animate-enter" style="animation-delay: 1s;">
+                        <p class="text-xs text-gray-400"><i class="fa-solid fa-shield-halved mr-1"></i> Contexto gerado automaticamente com base na etapa anterior e histórico.</p>
+                    </div>
+                `;
+            }
+
+            hermesAreaEl.innerHTML = html;
+        }
+
+        // --- INTERACTION LOGIC ---
+        function completeCurrentTask() {
+            if (currentTaskIndex >= taskQueue.length - 1) return;
+
+            btnComplete.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Processando fluxo...`;
+            btnComplete.classList.add('completed');
+
+            setTimeout(() => {
+                taskContentEl.classList.add('animate-exit');
+                const hermesCards = hermesAreaEl.querySelectorAll('.glass-card');
+                hermesCards.forEach(card => card.classList.add('animate-exit'));
+
+                setTimeout(() => {
+                    currentTaskIndex++;
+                    taskContentEl.classList.remove('animate-exit');
+                    
+                    renderTask(currentTaskIndex);
+                    renderHermesInsights(currentTaskIndex);
+
+                    taskContentEl.classList.remove('animate-enter');
+                    void taskContentEl.offsetWidth; // Trigger reflow
+                    taskContentEl.classList.add('animate-enter');
+
+                }, 400); 
+                
+            }, 800);
+        }
+
+        // --- OVERLAY LOGIC (Lovelace / Apple Style State-Switch) ---
+        function openOverlay(type) {
+            const overlay = document.getElementById('detail-overlay');
+            const title = document.getElementById('overlay-title');
+            const body = document.getElementById('overlay-body');
+            
+            if(type === 'arquivos') {
+                title.innerText = "Inspeção de Ativos (Figma)";
+                body.innerHTML = `
+                    <div class="w-full h-48 bg-[#F5F5F7] rounded-xl flex flex-col items-center justify-center border-2 border-dashed border-gray-300 mb-6 relative overflow-hidden">
+                        <i class="fa-brands fa-figma text-5xl text-gray-400 mb-3 z-10"></i>
+                        <p class="text-sm font-medium text-gray-500 z-10">Visualizador interativo (Mockup)</p>
+                    </div>
+                    <h4 class="font-bold text-gray-800 mb-2">Instruções do Arquivo</h4>
+                    <p class="mb-4 text-base">Este arquivo contém a <strong>malha de grid fluida</strong> e as paletas de cores aprovadas pelo cliente na última sexta-feira.</p>
+                    <div class="bg-blue-50 text-blue-800 p-4 rounded-lg text-sm flex gap-3 border border-blue-100">
+                        <i class="fa-solid fa-bolt mt-1 text-blue-500"></i>
+                        <p><strong>Dica Hermes:</strong> Eu mapeei que a cor predominante deve ser #0071E3. Não altere os tokens primários sem avisar o líder de design.</p>
+                    </div>
+                `;
+            }
+            
+            overlay.classList.add('active');
+        }
+
+        function closeOverlay() {
+            document.getElementById('detail-overlay').classList.remove('active');
+        }
+
+        // --- INITIALIZATION ---
+        window.onload = () => {
+            renderTask(currentTaskIndex);
+            renderHermesInsights(currentTaskIndex);
+        };
+    </script>
+</body>
+</html>
