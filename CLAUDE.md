@@ -8,7 +8,7 @@ Decisões estruturais são registradas em [docs/adr/](docs/adr/) (Architecture D
 - O produto compete por **velocidade de execução**, não por funcionalidades. Antes de adicionar qualquer coisa, aplique o filtro das 5 perguntas do PRD (§1).
 - Unidade central é a **Entrega** (resultado verificável), nunca "tarefa". Toda entrega tem exatamente 6 campos (§2).
 - **Handoff é automático e determinístico** — código no Convex decide a próxima etapa e o responsável. IA nunca entra no caminho crítico (§5).
-- UX estilo GPS: máximo 3 ações por tela, sem chat separado, 6 cores (cinza, branco, preto, verde, amarelo, vermelho) (§3).
+- UX estilo GPS: máximo 3 ações por tela, sem chat separado, visual minimalista — neutros + azul (ação) + verde/amarelo/vermelho (status semântico, ver ADR-002) (§3).
 - **Princípio da Continuidade** (§3.9): nenhuma tela termina em estado passivo — sempre existe um "Próximo Movimento" claro, determinístico, derivado do estado do sistema (nunca de IA). Toda tela responde em <5s: onde estou? qual o próximo movimento?
 - Auditoria (`eventos`) é imutável: só INSERT, nunca UPDATE/DELETE.
 
