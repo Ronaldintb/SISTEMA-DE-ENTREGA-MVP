@@ -1,0 +1,100 @@
+{
+  "version": "1.0.0",
+  "project": "Sistema Operacional de Entregas",
+  "user_name": "Ronaldo",
+  "chat_language": "pt-br",
+  "doc_language": "Português",
+  "answer_mode": "chat",
+  "doc_level": "detalhado",
+  "output_folder": "_reversa_sdd",
+  "phase": "escavacao",
+  "completed": [
+    "reconhecimento"
+  ],
+  "pending": [
+    "escavacao",
+    "interpretacao",
+    "geracao",
+    "revisao"
+  ],
+  "engines": [
+    "claude-code"
+  ],
+  "agents": [
+    "reversa",
+    "reversa-scout",
+    "reversa-archaeologist",
+    "reversa-detective",
+    "reversa-architect",
+    "reversa-writer",
+    "reversa-reviewer",
+    "reversa-data-master",
+    "reversa-design-system"
+  ],
+  "checkpoints": {
+    "scout": {
+      "completed_at": "2026-07-15T03:25:00Z",
+      "files": [
+        "_reversa_sdd/inventory.md",
+        "_reversa_sdd/dependencies.md",
+        ".reversa/context/surface.json"
+      ]
+    },
+    "archaeologist": {
+      "modules_analyzed": [
+        "entregas",
+        "fluxos",
+        "contexto-hermes",
+        "alertas-sla",
+        "autenticacao-usuarios",
+        "clientes-processos",
+        "empresas-arquivos",
+        "evolucao-conhecimento",
+        "indicadores",
+        "interface-gps"
+      ],
+      "files": [
+        "_reversa_sdd/code-analysis.md",
+        "_reversa_sdd/data-dictionary.md",
+        ".reversa/context/modules.json",
+        "_reversa_sdd/flowcharts/entregas.md",
+        "_reversa_sdd/flowcharts/entregas-concluir.md",
+        "_reversa_sdd/flowcharts/entregas-resolverResponsavel.md",
+        "_reversa_sdd/flowcharts/alertas-sla.md",
+        "_reversa_sdd/flowcharts/fluxos.md",
+        "_reversa_sdd/flowcharts/contexto-hermes.md",
+        "_reversa_sdd/flowcharts/contexto-movimentoDoGestor.md",
+        "_reversa_sdd/flowcharts/autenticacao-usuarios.md",
+        "_reversa_sdd/flowcharts/clientes-processos.md",
+        "_reversa_sdd/flowcharts/evolucao-conhecimento.md",
+        "_reversa_sdd/flowcharts/indicadores.md",
+        "_reversa_sdd/flowcharts/empresas-arquivos.md",
+        "_reversa_sdd/flowcharts/interface-gps.md"
+      ],
+      "completed_at": "2026-07-15T05:00:00Z"
+    }
+  },
+  "created_files": [
+    ".reversa/state.json",
+    ".reversa/plan.md",
+    "_reversa_sdd/inventory.md",
+    "_reversa_sdd/dependencies.md",
+    ".reversa/context/surface.json",
+    "_reversa_sdd/code-analysis.md",
+    "_reversa_sdd/data-dictionary.md",
+    ".reversa/context/modules.json",
+    "_reversa_sdd/flowcharts/entregas.md",
+    "_reversa_sdd/flowcharts/entregas-concluir.md",
+    "_reversa_sdd/flowcharts/entregas-resolverResponsavel.md",
+    "_reversa_sdd/flowcharts/alertas-sla.md",
+    "_reversa_sdd/flowcharts/fluxos.md",
+    "_reversa_sdd/flowcharts/contexto-hermes.md",
+    "_reversa_sdd/flowcharts/contexto-movimentoDoGestor.md",
+    "_reversa_sdd/flowcharts/autenticacao-usuarios.md",
+    "_reversa_sdd/flowcharts/clientes-processos.md",
+    "_reversa_sdd/flowcharts/evolucao-conhecimento.md",
+    "_reversa_sdd/flowcharts/indicadores.md",
+    "_reversa_sdd/flowcharts/empresas-arquivos.md",
+    "_reversa_sdd/flowcharts/interface-gps.md"
+  ]
+}

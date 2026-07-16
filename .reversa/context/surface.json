@@ -1,0 +1,83 @@
+{
+  "generated_at": "2026-07-15T03:20:00Z",
+  "project_root": "sistema de entrega/drive-download-20260713T024635Z-2-001",
+  "languages": [
+    { "name": "TypeScript", "extensions": [".ts", ".tsx"], "file_count": 36 },
+    { "name": "CSS", "extensions": [".css"], "file_count": 1 },
+    { "name": "Markdown", "extensions": [".md"], "file_count": 5 },
+    { "name": "HTML", "extensions": [".html"], "file_count": 1 }
+  ],
+  "primary_language": "TypeScript",
+  "frameworks": [
+    { "name": "Next.js", "version": "15.5.20", "source": "package-lock.json" },
+    { "name": "React", "version": "19.2.7", "source": "package-lock.json" },
+    { "name": "Convex", "version": "1.42.1", "source": "package-lock.json" },
+    { "name": "Clerk (@clerk/nextjs)", "version": "7.5.17", "source": "package-lock.json" },
+    { "name": "Tailwind CSS", "version": "4.3.2", "source": "package-lock.json" },
+    { "name": "TypeScript", "version": "5.9.3", "source": "package-lock.json" }
+  ],
+  "package_manager": "npm",
+  "entry_points": [
+    { "path": "app/layout.tsx", "type": "app_entry" },
+    { "path": "app/page.tsx", "type": "route_entry_gps" },
+    { "path": "middleware.ts", "type": "edge_middleware_clerk" },
+    { "path": "app/providers.tsx", "type": "providers_clerk_convex" },
+    { "path": "convex/schema.ts", "type": "db_schema" },
+    { "path": "convex/crons.ts", "type": "cron_entry" },
+    { "path": "convex/auth.config.ts", "type": "auth_config" }
+  ],
+  "config_files": [
+    "next.config.ts",
+    "tsconfig.json",
+    "postcss.config.mjs",
+    ".env.example",
+    "convex/auth.config.ts"
+  ],
+  "ci_cd": [],
+  "database_hints": [
+    { "path": "convex/schema.ts", "type": "convex_schema" }
+  ],
+  "test_framework": null,
+  "test_file_count": 0,
+  "modules": [
+    "entregas",
+    "fluxos",
+    "contexto-hermes",
+    "alertas-sla",
+    "autenticacao-usuarios",
+    "clientes-processos",
+    "evolucao-conhecimento",
+    "indicadores",
+    "empresas-arquivos",
+    "interface-gps"
+  ],
+  "module_map": {
+    "entregas": ["convex/entregas.ts", "lib/prazo.ts", "app/entrega/[id]/page.tsx"],
+    "fluxos": ["convex/fluxos.ts", "app/fluxos/page.tsx"],
+    "contexto-hermes": ["convex/contexto.ts", "convex/hermes.ts", "app/components/Hermes.tsx", "app/components/ProximoMovimento.tsx"],
+    "alertas-sla": ["convex/alertas.ts", "convex/crons.ts"],
+    "autenticacao-usuarios": ["convex/autenticacao.ts", "convex/auth.config.ts", "convex/usuarios.ts", "middleware.ts", "lib/papeis.ts", "app/usuario.tsx", "app/providers.tsx", "app/comecar/page.tsx", "app/pessoas/page.tsx"],
+    "clientes-processos": ["convex/clientes.ts", "app/clientes/page.tsx"],
+    "evolucao-conhecimento": ["convex/conhecimentos.ts", "convex/sugestoes.ts", "convex/insights.ts"],
+    "indicadores": ["convex/indicadores.ts", "app/indicadores/page.tsx"],
+    "empresas-arquivos": ["convex/empresas.ts", "convex/arquivos.ts", "convex/seed.ts"],
+    "interface-gps": ["app/page.tsx", "app/layout.tsx", "app/components/Header.tsx", "app/globals.css"]
+  },
+  "total_files": 57,
+  "docs": {
+    "master_document": "PRD.md",
+    "adrs": ["docs/adr/ADR-001-arquitetura-cognitiva-hermes.md", "docs/adr/ADR-002-identidade-visual-minimalista.md"],
+    "design_reference": "docs/referencias/interface_mvp_tela_do_operador.html"
+  },
+  "organization_suggestion": {
+    "granularity": "module",
+    "rationale": "O backend Convex é organizado por arquivos de domínio (entregas, fluxos, clientes...) espelhados nas rotas do App Router — os módulos são a unidade natural do sistema.",
+    "signals": [
+      {
+        "type": "top_level_domain_folders",
+        "evidence": ["convex/entregas.ts", "convex/fluxos.ts", "convex/clientes.ts", "app/entrega/", "app/fluxos/", "app/clientes/", "app/indicadores/"]
+      }
+    ],
+    "features": []
+  }
+}

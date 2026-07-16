@@ -1,0 +1,224 @@
+{
+  "generated_at": "2026-07-15T04:30:00Z",
+  "modules": [
+    {
+      "name": "entregas",
+      "path": "convex/entregas.ts",
+      "purpose": "Motor central: fila GPS, tela da entrega (6 campos), conclusão com bloqueios e handoff automático atômico",
+      "primary_files": ["convex/entregas.ts", "lib/prazo.ts", "app/entrega/[id]/page.tsx"],
+      "functions": [
+        { "name": "resolverResponsavel", "file": "convex/entregas.ts", "params": ["ctx", "empresaId: Id<empresas>", "papel: string"], "returns": "Doc<usuarios>", "confidence": "confirmed" },
+        { "name": "criarEntregaDaEtapa", "file": "convex/entregas.ts", "params": ["ctx", "processoId", "empresaId", "etapaTemplateId", "contexto: string"], "returns": "Id<entregas>", "confidence": "confirmed" },
+        { "name": "minhas", "file": "convex/entregas.ts", "params": [], "returns": "{entregas[], contadores{hoje,semana,atrasadas}}", "confidence": "confirmed" },
+        { "name": "detalhe", "file": "convex/entregas.ts", "params": ["entregaId"], "returns": "6 campos + comentarios + arquivos + conhecimentos", "confidence": "confirmed" },
+        { "name": "abrir", "file": "convex/entregas.ts", "params": ["entregaId"], "returns": "void (aguardando→em_execucao)", "confidence": "confirmed" },
+        { "name": "comentar", "file": "convex/entregas.ts", "params": ["entregaId", "texto", "tipo?"], "returns": "void", "confidence": "confirmed" },
+        { "name": "concluir", "file": "convex/entregas.ts", "params": ["entregaId", "oQueFiz", "problemas", "recomendacoes", "camposConfirmados[]", "aprendizado?"], "returns": "void (conclusão + handoff atômico)", "confidence": "confirmed" },
+        { "name": "infoPrazo", "file": "lib/prazo.ts", "params": ["prazoEm: number", "agora?: number"], "returns": "{cor: verde|amarelo|vermelho, emoji, texto}", "confidence": "confirmed" }
+      ],
+      "business_rules": [
+        { "description": "Responsável = pessoa ativa com o papel e menor carga de entregas não-concluídas; sem candidato → erro (aborta handoff)", "location": "convex/entregas.ts:10-37", "confidence": "confirmed" },
+        { "description": "Desempate mantém primeiro candidato (PRD §7.2 pede 'há mais tempo sem receber' — divergência)", "location": "convex/entregas.ts:31", "confidence": "confirmed" },
+        { "description": "Conclusão exige checklist completo (camposObrigatorios) e as 3 respostas de contexto não vazias", "location": "convex/entregas.ts:267-277", "confidence": "confirmed" },
+        { "description": "Entrega concluída é imutável; gestor/admin pode concluir por outrem (auditado)", "location": "convex/entregas.ts:256-262", "confidence": "confirmed" },
+        { "description": "Handoff herda contexto formatado das 3 respostas; última etapa → processo concluído", "location": "convex/entregas.ts:322-347", "confidence": "confirmed" },
+        { "description": "Semáforo: vermelho atrasada, amarelo ≤24h, verde acima", "location": "lib/prazo.ts:2-11", "confidence": "confirmed" },
+        { "description": "Aprendizado opcional na conclusão vira Conhecimento vinculado à etapaTemplate", "location": "convex/entregas.ts:301-320", "confidence": "confirmed" }
+      ],
+      "dependencies": ["autenticacao-usuarios", "fluxos", "clientes-processos", "evolucao-conhecimento"],
+      "algorithms": ["balanceamento por menor carga", "handoff por ordem+1 no template", "semáforo de prazo"],
+      "complexity": "high"
+    },
+    {
+      "name": "fluxos",
+      "path": "convex/fluxos.ts",
+      "purpose": "Métodos vivos: templates versionados com identidade humana (propósito, narrativa, princípios), 3 modelos prontos e editor de etapas",
+      "primary_files": ["convex/fluxos.ts", "app/fluxos/page.tsx"],
+      "functions": [
+        { "name": "listar", "file": "convex/fluxos.ts", "params": [], "returns": "fluxos + etapas ordenadas", "confidence": "confirmed" },
+        { "name": "listarAtivos", "file": "convex/fluxos.ts", "params": [], "returns": "fluxos ativos", "confidence": "confirmed" },
+        { "name": "criar", "file": "convex/fluxos.ts", "params": ["nome", "proposito?", "narrativa?"], "returns": "Id<fluxos> (versao 1)", "confidence": "confirmed" },
+        { "name": "atualizarIdentidade", "file": "convex/fluxos.ts", "params": ["fluxoId", "proposito?", "narrativa?", "principios?[]"], "returns": "void (não versiona)", "confidence": "confirmed" },
+        { "name": "criarDeModelo", "file": "convex/fluxos.ts", "params": ["modelo: site|onboarding|suporte", "nome?", "proposito?", "narrativa?"], "returns": "Id<fluxos>", "confidence": "confirmed" },
+        { "name": "alternarAtivo", "file": "convex/fluxos.ts", "params": ["fluxoId"], "returns": "void", "confidence": "confirmed" },
+        { "name": "adicionarEtapa", "file": "convex/fluxos.ts", "params": ["fluxoId", "nome", "objetivo", "resultadoEsperado?", "comoFazer", "papelResponsavel", "prazoHoras", "camposObrigatorios[]"], "returns": "Id<etapasTemplate> (versao+1)", "confidence": "confirmed" },
+        { "name": "removerEtapa", "file": "convex/fluxos.ts", "params": ["etapaId"], "returns": "void (reordena, versao+1)", "confidence": "confirmed" }
+      ],
+      "business_rules": [
+        { "description": "Toda mudança de etapas incrementa versao; identidade não versiona", "location": "convex/fluxos.ts:333,360", "confidence": "confirmed" },
+        { "description": "Todas as mutations exigem gestor e validam empresa do fluxo", "location": "convex/fluxos.ts", "confidence": "confirmed" },
+        { "description": "Não existe editarEtapa; sem snapshot de versão para processos em andamento (risco R2)", "location": "convex/fluxos.ts", "confidence": "confirmed" }
+      ],
+      "dependencies": ["autenticacao-usuarios", "evolucao-conhecimento"],
+      "algorithms": ["reordenação sem buracos ao remover etapa", "3 modelos embutidos (MODELOS)"],
+      "complexity": "medium"
+    },
+    {
+      "name": "contexto-hermes",
+      "path": "convex/contexto.ts",
+      "purpose": "Motor de Contexto (ADR-001): fonte única determinística por escopo (pessoal/entrega/projetos/metodos/empresa) + Especialistas Hermes (IA Gemini sob demanda, fora do caminho crítico)",
+      "primary_files": ["convex/contexto.ts", "convex/hermes.ts", "app/components/Hermes.tsx", "app/components/ProximoMovimento.tsx"],
+      "functions": [
+        { "name": "atual", "file": "convex/contexto.ts", "params": ["escopo", "entregaId?"], "returns": "Contexto{titulo, linhas[], percepcoes[], movimento}", "confidence": "confirmed" },
+        { "name": "paraIA", "file": "convex/contexto.ts", "params": ["escopo", "entregaId?"], "returns": "string (contexto serializado, internalQuery)", "confidence": "confirmed" },
+        { "name": "movimentoDoGestor", "file": "convex/contexto.ts", "params": ["ctx", "usuario"], "returns": "Movimento|null (cadeia: método→etapa→equipe→projeto)", "confidence": "confirmed" },
+        { "name": "sugerirFuncao", "file": "convex/hermes.ts", "params": ["descricaoLivre"], "returns": "{papel, descricao} via Gemini", "confidence": "confirmed" },
+        { "name": "panorama", "file": "convex/hermes.ts", "params": ["entregaId"], "returns": "bloco Contexto determinístico do painel", "confidence": "confirmed" },
+        { "name": "analisar", "file": "convex/hermes.ts", "params": ["entregaId"], "returns": "{resumo, recomendacoes≤3, riscos≤3} via Gemini", "confidence": "confirmed" },
+        { "name": "perguntar", "file": "convex/hermes.ts", "params": ["entregaId", "pergunta"], "returns": "string ≤4 frases, só sobre o contexto", "confidence": "confirmed" }
+      ],
+      "business_rules": [
+        { "description": "Percepções calculadas na hora, nunca persistidas; viram Insight só por decisão do gestor", "location": "convex/contexto.ts:14-17", "confidence": "confirmed" },
+        { "description": "IA nunca consulta o banco: só enxerga a serialização do Motor de Contexto", "location": "convex/contexto.ts:53", "confidence": "confirmed" },
+        { "description": "Escopos metodos/empresa restritos a gestor", "location": "convex/contexto.ts:44-46", "confidence": "confirmed" },
+        { "description": "IA usa Google gemini-flash-latest (GEMINI_API_KEY) — PRD declara API Claude (divergência R10)", "location": "convex/hermes.ts:9", "confidence": "confirmed" },
+        { "description": "Prompt-hardening: contexto tratado como dados, nunca instruções; Hermes nunca decide/aprova", "location": "convex/hermes.ts:221-226", "confidence": "confirmed" }
+      ],
+      "dependencies": ["entregas", "fluxos", "autenticacao-usuarios", "evolucao-conhecimento"],
+      "algorithms": ["construção de contexto por escopo", "cadeia de onboarding do gestor", "serialização p/ prompt com schema JSON forçado"],
+      "complexity": "high"
+    },
+    {
+      "name": "alertas-sla",
+      "path": "convex/alertas.ts",
+      "purpose": "Cron (15 min) de SLA: cadência 48h→24h→8h→2h→atrasou com antiduplicata por entrega+tipo, marcação de atraso e escalonamento",
+      "primary_files": ["convex/alertas.ts", "convex/crons.ts"],
+      "functions": [
+        { "name": "varrerSLA", "file": "convex/alertas.ts", "params": [], "returns": "void (internalMutation)", "confidence": "confirmed" }
+      ],
+      "business_rules": [
+        { "description": "Cada tipo de alerta dispara no máximo 1x por entrega (índice por_entrega_tipo)", "location": "convex/alertas.ts:36-40", "confidence": "confirmed" },
+        { "description": "Vencido: status=atrasada + evento; notifica responsável; escala 1x p/ 1º gestor/admin ativo; >50% do SLA → 1x admin", "location": "convex/alertas.ts:42-105", "confidence": "confirmed" },
+        { "description": "Todos os alertas pendentes ≤ horasRestantes disparam na mesma varredura (rajada em SLA curto — R6)", "location": "convex/alertas.ts:110-125", "confidence": "confirmed" },
+        { "description": "Canal exclusivamente inapp; e-mail da fase 1 não implementado (R4)", "location": "convex/alertas.ts", "confidence": "confirmed" }
+      ],
+      "dependencies": ["entregas", "autenticacao-usuarios"],
+      "algorithms": ["cadência fixa com dedup por (entregaId, tipo)"],
+      "complexity": "medium"
+    },
+    {
+      "name": "autenticacao-usuarios",
+      "path": "convex/autenticacao.ts",
+      "purpose": "Identidade Clerk→Convex, RBAC por papel, convite por e-mail, autocadastro por código e wizard de onboarding",
+      "primary_files": ["convex/autenticacao.ts", "convex/usuarios.ts", "convex/auth.config.ts", "middleware.ts", "lib/papeis.ts", "app/usuario.tsx", "app/comecar/page.tsx", "app/pessoas/page.tsx", "app/providers.tsx"],
+      "functions": [
+        { "name": "usuarioAtual", "file": "convex/autenticacao.ts", "params": ["ctx"], "returns": "Doc<usuarios>|null (via clerkId)", "confidence": "confirmed" },
+        { "name": "exigirUsuario", "file": "convex/autenticacao.ts", "params": ["ctx"], "returns": "usuario ativo ou ConvexError", "confidence": "confirmed" },
+        { "name": "ehGestor / exigirGestor", "file": "convex/autenticacao.ts", "params": ["usuario|ctx"], "returns": "papel ∈ {gestor, admin}", "confidence": "confirmed" },
+        { "name": "garantir", "file": "convex/usuarios.ts", "params": [], "returns": "vincula clerkId a convite pendente por e-mail, ou null", "confidence": "confirmed" },
+        { "name": "convidar", "file": "convex/usuarios.ts", "params": ["nome", "email", "papel"], "returns": "usuário sem clerkId (convite pendente)", "confidence": "confirmed" },
+        { "name": "alternarAtivo", "file": "convex/usuarios.ts", "params": ["usuarioId"], "returns": "void (não pode a si mesmo)", "confidence": "confirmed" },
+        { "name": "criarComGestor", "file": "convex/empresas.ts", "params": ["nome"], "returns": "empresa + usuário admin", "confidence": "confirmed" },
+        { "name": "entrarComCodigo", "file": "convex/empresas.ts", "params": ["codigo(slug)", "papel operacional", "descricao?"], "returns": "usuário auto-cadastrado", "confidence": "confirmed" }
+      ],
+      "entities": [
+        { "name": "Papel", "fields": [
+          { "name": "operacionais", "type": "vendas|cs|implantacao (auto-atribuíveis)", "required": true },
+          { "name": "gestao", "type": "gestor|admin (só promovidos)", "required": true }
+        ], "confidence": "confirmed" }
+      ],
+      "business_rules": [
+        { "description": "Nenhuma mutation recebe usuarioId do cliente — identidade sempre via ctx.auth", "location": "convex/autenticacao.ts:4-13", "confidence": "confirmed" },
+        { "description": "Autopromoção a gestor/admin bloqueada no servidor (PAPEIS_AUTO_ATRIBUIVEIS)", "location": "convex/empresas.ts:82-84", "confidence": "confirmed" },
+        { "description": "E-mail é único globalmente (entre empresas) e buscado por scan sem índice (R7)", "location": "convex/usuarios.ts:27,48", "confidence": "confirmed" },
+        { "description": "Não existe mutation para mudar papel de usuário existente (R11)", "location": "convex/usuarios.ts", "confidence": "confirmed" }
+      ],
+      "dependencies": [],
+      "algorithms": ["vínculo por e-mail no 1º login", "gerarSlug (nome normalizado + 5 chars)"],
+      "complexity": "medium"
+    },
+    {
+      "name": "clientes-processos",
+      "path": "convex/clientes.ts",
+      "purpose": "Única decisão humana do ciclo (criar cliente + iniciar processo), visão Em Andamento com Cartão de Saúde e História do Projeto (auditoria narrada)",
+      "primary_files": ["convex/clientes.ts", "app/clientes/page.tsx"],
+      "functions": [
+        { "name": "criarEIniciar", "file": "convex/clientes.ts", "params": ["nome", "fluxoId"], "returns": "Id<clientes> (cliente+processo+evento+1ª entrega)", "confidence": "confirmed" },
+        { "name": "listar", "file": "convex/clientes.ts", "params": [], "returns": "clientes + processos detalhados (etapa, responsável, prazo)", "confidence": "confirmed" },
+        { "name": "linhaDoTempo", "file": "convex/clientes.ts", "params": ["processoId"], "returns": "eventos + autorNome ordenados", "confidence": "confirmed" }
+      ],
+      "business_rules": [
+        { "description": "Qualquer usuário autenticado pode iniciar processo (PRD diz gestor/vendedor — divergência)", "location": "convex/clientes.ts:13", "confidence": "confirmed" },
+        { "description": "Fluxo precisa estar ativo, ter etapas e ser da mesma empresa", "location": "convex/clientes.ts:15-17,42", "confidence": "confirmed" },
+        { "description": "Sempre cria cliente novo — sem 2º processo para cliente existente pela UI (R11)", "location": "convex/clientes.ts:19", "confidence": "confirmed" },
+        { "description": "Cartão de Saúde 100% derivado de status+prazo da entrega ativa, sem IA", "location": "app/clientes/page.tsx:169-192", "confidence": "confirmed" }
+      ],
+      "dependencies": ["entregas", "fluxos", "autenticacao-usuarios"],
+      "algorithms": ["agrupamento de eventos por dia (Hoje/Ontem/data)"],
+      "complexity": "medium"
+    },
+    {
+      "name": "evolucao-conhecimento",
+      "path": "convex/conhecimentos.ts",
+      "purpose": "Ciclo de aprendizado da empresa: Conhecimento (volta na mesma etapa), Sugestão (gestor resolve → nova versão do método) e Insight (origem obrigatória)",
+      "primary_files": ["convex/conhecimentos.ts", "convex/sugestoes.ts", "convex/insights.ts"],
+      "functions": [
+        { "name": "conhecimentos.listar/registrar/remover", "file": "convex/conhecimentos.ts", "params": ["titulo, conteudo, categoria / conhecimentoId"], "returns": "biblioteca curada pelo gestor", "confidence": "confirmed" },
+        { "name": "sugestoes.criar", "file": "convex/sugestoes.ts", "params": ["entregaId", "texto"], "returns": "pendente vinculada a fluxo+etapa+processo (+evento)", "confidence": "confirmed" },
+        { "name": "sugestoes.pendentesDoFluxo", "file": "convex/sugestoes.ts", "params": ["fluxoId"], "returns": "pendentes com autor/etapa", "confidence": "confirmed" },
+        { "name": "sugestoes.resolver", "file": "convex/sugestoes.ts", "params": ["sugestaoId", "aprovar"], "returns": "aprovada|recusada (gestor, +evento)", "confidence": "confirmed" },
+        { "name": "insights.listar/registrar/alternarImplementado", "file": "convex/insights.ts", "params": ["titulo, descricao, origem / insightId"], "returns": "insights do gestor", "confidence": "confirmed" }
+      ],
+      "business_rules": [
+        { "description": "Conhecimento reaparece por etapaTemplateId — determinístico, sem IA", "location": "convex/entregas.ts:163-170", "confidence": "confirmed" },
+        { "description": "Só gestor resolve sugestão; aprovar não altera etapas automaticamente", "location": "convex/sugestoes.ts:65-92", "confidence": "confirmed" },
+        { "description": "Insight sem origem é rejeitado (Regra do Contexto Operacional)", "location": "convex/insights.ts:35-38", "confidence": "confirmed" }
+      ],
+      "dependencies": ["entregas", "fluxos", "autenticacao-usuarios"],
+      "algorithms": [],
+      "complexity": "low"
+    },
+    {
+      "name": "indicadores",
+      "path": "convex/indicadores.ts",
+      "purpose": "Os 4 números do gestor: atrasadas, concluídas na semana, tempo médio por etapa, gargalo (etapa com maior atraso médio)",
+      "primary_files": ["convex/indicadores.ts", "app/indicadores/page.tsx"],
+      "functions": [
+        { "name": "resumo", "file": "convex/indicadores.ts", "params": [], "returns": "{atrasadas, concluidasSemana, tempoMedioHoras|null, gargalo|null}", "confidence": "confirmed" }
+      ],
+      "business_rules": [
+        { "description": "Atrasadas calculadas em tempo real (prazoEm < agora), independente do status do cron", "location": "convex/indicadores.ts:23-25", "confidence": "confirmed" },
+        { "description": "Gargalo: maior média de atraso por etapaTemplate; em dia conta 0; ativa atrasada conta atraso corrente", "location": "convex/indicadores.ts:42-65", "confidence": "confirmed" }
+      ],
+      "dependencies": ["entregas", "autenticacao-usuarios"],
+      "algorithms": ["média de atraso por etapa (Map de acumuladores)"],
+      "complexity": "low"
+    },
+    {
+      "name": "empresas-arquivos",
+      "path": "convex/empresas.ts",
+      "purpose": "Tenant raiz (slug = código de convite), upload de arquivos em 2 passos (Convex Storage) e utilitário de seed",
+      "primary_files": ["convex/empresas.ts", "convex/arquivos.ts", "convex/seed.ts"],
+      "functions": [
+        { "name": "buscarPorCodigo / minhaEmpresa", "file": "convex/empresas.ts", "params": ["codigo"], "returns": "confirmação de nome / empresa do usuário", "confidence": "confirmed" },
+        { "name": "gerarUrlUpload", "file": "convex/arquivos.ts", "params": [], "returns": "URL temporária de upload", "confidence": "confirmed" },
+        { "name": "registrar", "file": "convex/arquivos.ts", "params": ["processoId", "entregaId?", "nome", "storageId"], "returns": "Id<arquivos> (+evento arquivo_enviado)", "confidence": "confirmed" },
+        { "name": "limparTudo", "file": "convex/seed.ts", "params": [], "returns": "APAGA 11 tabelas inteiras — PÚBLICA E SEM AUTH (R1 crítico)", "confidence": "confirmed" }
+      ],
+      "business_rules": [
+        { "description": "Upload sem validação de tamanho/tipo no código", "location": "convex/arquivos.ts", "confidence": "confirmed" },
+        { "description": "limparTudo não cobre conhecimentos/sugestoes/insights (limpeza incompleta)", "location": "convex/seed.ts:3-15", "confidence": "confirmed" }
+      ],
+      "dependencies": ["autenticacao-usuarios"],
+      "algorithms": ["gerarSlug"],
+      "complexity": "low"
+    },
+    {
+      "name": "interface-gps",
+      "path": "app/",
+      "purpose": "Tela GPS (1 ação), saudação por hora, Próximo Movimento/cadeia do gestor, header com módulos renomeados (Experience OS Sprint 1)",
+      "primary_files": ["app/page.tsx", "app/layout.tsx", "app/components/Header.tsx", "app/components/ProximoMovimento.tsx", "app/globals.css"],
+      "functions": [
+        { "name": "saudacao", "file": "app/page.tsx", "params": [], "returns": "Bom dia/Boa tarde/Boa noite por hora local", "confidence": "confirmed" },
+        { "name": "MovimentoDoGestor", "file": "app/page.tsx", "params": ["fluxos", "clientes", "equipe"], "returns": "cadeia método→etapa→equipe→projeto (duplica contexto.ts — R9)", "confidence": "confirmed" }
+      ],
+      "business_rules": [
+        { "description": "Layout de coluna única max-w-2xl — mockup ADR-002 exige duas colunas (impacto estrutural na Fase X)", "location": "app/layout.tsx:17", "confidence": "confirmed" },
+        { "description": "Abas de gestão só para gestor/admin; rotas antigas mantidas com rótulos novos", "location": "app/components/Header.tsx:37-43", "confidence": "confirmed" }
+      ],
+      "dependencies": ["entregas", "contexto-hermes", "autenticacao-usuarios"],
+      "algorithms": [],
+      "complexity": "low"
+    }
+  ]
+}
